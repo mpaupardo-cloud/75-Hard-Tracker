@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>75 Hard Journey</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0c0c0d;
+    --surface: #141416;
+    --surface2: #1c1c20;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.14);
+    --text: #f0ede8;
+    --muted: #888580;
+    --hint: #4a4845;
+    --green: #1D9E75;
+    --green-bg: rgba(29,158,117,0.12);
+    --green-border: rgba(29,158,117,0.3);
+    --green-text: #5DCAA5;
+    --red: #E24B4A;
+    --red-bg: rgba(226,75,74,0.1);
+    --red-border: rgba(226,75,74,0.3);
+    --red-text: #F09595;
+    --amber: #EF9F27;
+    --amber-bg: rgba(239,159,39,0.1);
+    --amber-text: #FAC775;
+    --accent: #7F77DD;
+    --accent-bg: rgba(127,119,221,0.12);
+    --accent-text: #AFA9EC;
+    --radius: 10px;
+    --radius-lg: 14px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  /* ── SIDEBAR LAYOUT ── */
+  .layout {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    min-height: 100vh;
+  }
+
+  .sidebar {
+    background: var(--surface);
+    border-right: 0.5px solid var(--border);
+    padding: 2rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+  }
+
+  .brand {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .brand-badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    color: var(--accent-text);
+    background: var(--accent-bg);
+    border: 0.5px solid rgba(127,119,221,0.2);
+    border-radius: 4px;
+    padding: 3px 8px;
+    width: fit-content;
+  }
+
+  .brand h1 {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    color: var(--text);
+  }
+
+  .brand p {
+    font-size: 11px;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* ── STATS ── */
+  .stat-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .stat {
+    background: var(--surface2);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px;
+  }
+
+  .stat-val {
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--text);
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+
+  .stat-lbl {
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 4px;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.04em;
+  }
+
+  /* ── PROGRESS BAR ── */
+  .prog-section { display: flex; flex-direction: column; gap: 8px; }
+
+  .prog-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+  }
+
+  .prog-label strong {
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  .bar-bg {
+    height: 6px;
+    background: var(--surface2);
+    border-radius: 99px;
+    overflow: hidden;
+    border: 0.5px solid var(--border);
+  }
+
+  .bar-fill {
+    height: 100%;
+    background: var(--green);
+    border-radius: 99px;
+    transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /* ── GRID HEATMAP IN SIDEBAR ── */
+  .mini-grid {
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    gap: 3px;
+  }
+
+  .mini-cell {
+    aspect-ratio: 1;
+    border-radius: 3px;
+    border: 0.5px solid var(--border);
+  }
+
+  .mini-cell.done { background: var(--green); border-color: var(--green); }
+  .mini-cell.miss { background: var(--red-bg); border-color: var(--red-border); }
+  .mini-cell.empty { background: var(--surface2); }
+
+  .mini-label {
+    font-size: 10px;
+    color: var(--hint);
+    font-family: 'DM Mono', monospace;
+    margin-bottom: 4px;
+    letter-spacing: 0.06em;
+  }
+
+  .sidebar-bottom {
+    margin-top: auto;
+  }
+
+  .reset-btn {
+    width: 100%;
+    font-size: 11px;
+    padding: 8px;
+    border-radius: var(--radius);
+    border: 0.5px solid var(--border2);
+    background: transparent;
+    color: var(--hint);
+    cursor: pointer;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.04em;
+    transition: all 0.15s;
+  }
+
+  .reset-btn:hover { color: var(--red-text); border-color: var(--red-border); }
+
+  /* ── MAIN ── */
+  .main {
+    padding: 2rem;
+    max-width: 780px;
+  }
+
+  /* ── TABS ── */
+  .tabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 1.5rem;
+    border-bottom: 0.5px solid var(--border);
+    padding-bottom: 0;
+  }
+
+  .tab {
+    font-size: 13px;
+    font-weight: 500;
+    padding: 8px 16px;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -0.5px;
+    transition: all 0.15s;
+    font-family: 'Syne', sans-serif;
+    letter-spacing: 0.01em;
+  }
+
+  .tab:hover { color: var(--text); }
+  .tab.on { color: var(--text); border-bottom-color: var(--accent); }
+
+  .panel { display: none; }
+  .panel.on { display: block; }
+
+  /* ── DAY CARD ── */
+  .day-card {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+    transition: border-color 0.3s;
+  }
+
+  .day-card.complete { border-color: var(--green-border); }
+  .day-card.incomplete { border-color: var(--red-border); }
+
+  .day-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 1.25rem;
+  }
+
+  .day-num {
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--text);
+    letter-spacing: -0.04em;
+    line-height: 1;
+  }
+
+  .day-date {
+    font-size: 11px;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    margin-top: 4px;
+  }
+
+  .status-badge {
+    font-size: 11px;
+    padding: 4px 12px;
+    border-radius: 99px;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.04em;
+    border: 0.5px solid;
+  }
+
+  .status-badge.done { background: var(--green-bg); color: var(--green-text); border-color: var(--green-border); }
+  .status-badge.miss { background: var(--red-bg); color: var(--red-text); border-color: var(--red-border); }
+  .status-badge.pend { background: var(--surface2); color: var(--muted); border-color: var(--border); }
+
+  /* ── TASK ROWS ── */
+  .tasks { display: flex; flex-direction: column; gap: 2px; margin-bottom: 1.25rem; }
+
+  .task-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: background 0.12s;
+    border: 0.5px solid transparent;
+    user-select: none;
+  }
+
+  .task-row:hover { background: var(--surface2); }
+  .task-row.checked { background: var(--green-bg); border-color: var(--green-border); }
+
+  .checkbox {
+    width: 20px;
+    height: 20px;
+    border-radius: 6px;
+    border: 1.5px solid var(--border2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.15s;
+  }
+
+  .checkbox.checked { background: var(--green); border-color: var(--green); }
+
+  .check-icon { display: none; }
+  .checkbox.checked .check-icon { display: block; }
+
+  .task-label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    transition: color 0.15s;
+    flex: 1;
+  }
+
+  .task-label.checked { color: var(--muted); text-decoration: line-through; }
+
+  /* ── SUCCESS RATE BAR ── */
+  .rate-section { margin-bottom: 1.25rem; }
+
+  .rate-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  .rate-bar-bg {
+    height: 4px;
+    background: var(--surface2);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .rate-bar-fill {
+    height: 100%;
+    border-radius: 99px;
+    transition: width 0.3s;
+  }
+
+  /* ── BOTTOM INPUTS ── */
+  .bottom-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    border-top: 0.5px solid var(--border);
+    padding-top: 1rem;
+  }
+
+  .photo-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--muted);
+    cursor: pointer;
+    padding: 8px 10px;
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    transition: all 0.15s;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .photo-label:hover { border-color: var(--border2); color: var(--text); }
+  .photo-label.has-photo { border-color: var(--green-border); color: var(--green-text); }
+
+  .photo-icon { font-size: 14px; }
+
+  textarea.reflection {
+    width: 100%;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    padding: 10px 12px;
+    border-radius: var(--radius);
+    border: 0.5px solid var(--border);
+    background: var(--surface2);
+    color: var(--text);
+    resize: none;
+    min-height: 64px;
+    line-height: 1.6;
+    transition: border-color 0.15s;
+    outline: none;
+  }
+
+  textarea.reflection::placeholder { color: var(--hint); }
+  textarea.reflection:focus { border-color: var(--border2); }
+
+  /* ── HISTORY ── */
+  .hist-card {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1rem 1.25rem;
+    margin-bottom: 8px;
+    display: grid;
+    grid-template-columns: 64px 1fr auto;
+    gap: 12px;
+    align-items: start;
+  }
+
+  .hist-card.complete { border-color: var(--green-border); }
+  .hist-card.miss { border-color: var(--red-border); }
+
+  .hist-day { font-size: 22px; font-weight: 800; letter-spacing: -0.04em; color: var(--text); }
+  .hist-date { font-size: 10px; font-family: 'DM Mono', monospace; color: var(--muted); }
+
+  .task-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+
+  .task-chip {
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 99px;
+    font-family: 'DM Mono', monospace;
+    border: 0.5px solid;
+  }
+
+  .task-chip.done { background: var(--green-bg); color: var(--green-text); border-color: var(--green-border); }
+  .task-chip.miss { background: var(--surface2); color: var(--hint); border-color: var(--border); }
+
+  .hist-reflection {
+    grid-column: 2 / -1;
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;
+    color: var(--muted);
+    font-style: italic;
+    margin-top: 4px;
+    line-height: 1.5;
+  }
+
+  /* ── FULL GRID ── */
+  .full-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
+    gap: 6px;
+  }
+
+  .full-cell {
+    aspect-ratio: 1;
+    border-radius: var(--radius);
+    border: 0.5px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    cursor: default;
+  }
+
+  .full-cell .cell-num {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+  }
+
+  .full-cell .cell-rate {
+    font-size: 9px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .full-cell.done { background: var(--green-bg); border-color: var(--green-border); }
+  .full-cell.done .cell-num { color: var(--green-text); }
+  .full-cell.done .cell-rate { color: var(--green); }
+  .full-cell.miss { background: var(--red-bg); border-color: var(--red-border); }
+  .full-cell.miss .cell-num { color: var(--red-text); }
+  .full-cell.miss .cell-rate { color: var(--red); }
+  .full-cell.empty .cell-num { color: var(--hint); }
+  .full-cell.empty .cell-rate { color: var(--hint); }
+
+  .grid-legend {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 1rem;
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;
+    color: var(--muted);
+    align-items: center;
+  }
+
+  .legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    display: inline-block;
+    margin-right: 5px;
+    vertical-align: middle;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 3rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--hint);
+  }
+
+  @media (max-width: 700px) {
+    .layout { grid-template-columns: 1fr; }
+    .sidebar { position: static; height: auto; }
+    .main { padding: 1rem; }
+    .stat-grid { grid-template-columns: repeat(2, 1fr); }
+    .bottom-row { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="layout">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-badge">CHALLENGE TRACKER</span>
+      <h1>75 Hard<br>Journey</h1>
+      <p id="today-str">Loading...</p>
+    </div>
+
+    <div class="stat-grid">
+      <div class="stat"><div class="stat-val" id="s-complete">0</div><div class="stat-lbl">COMPLETE</div></div>
+      <div class="stat"><div class="stat-val" id="s-streak">0</div><div class="stat-lbl">STREAK</div></div>
+      <div class="stat"><div class="stat-val" id="s-rate">0%</div><div class="stat-lbl">RATE</div></div>
+      <div class="stat"><div class="stat-val" id="s-left">75</div><div class="stat-lbl">LEFT</div></div>
+    </div>
+
+    <div class="prog-section">
+      <div class="prog-label"><span>Overall progress</span><strong id="prog-num">0 / 75</strong></div>
+      <div class="bar-bg"><div class="bar-fill" id="prog-fill" style="width:0%"></div></div>
+    </div>
+
+    <div>
+      <p class="mini-label">75-DAY MAP</p>
+      <div class="mini-grid" id="mini-grid"></div>
+    </div>
+
+    <div class="sidebar-bottom">
+      <button class="reset-btn" onclick="resetAll()">Reset all data</button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="tabs">
+      <button class="tab on" onclick="switchTab('today',this)">Today</button>
+      <button class="tab" onclick="switchTab('history',this)">History</button>
+      <button class="tab" onclick="switchTab('grid',this)">Grid</button>
+    </div>
+
+    <div id="panel-today" class="panel on"></div>
+    <div id="panel-history" class="panel"></div>
+    <div id="panel-grid" class="panel"></div>
+  </main>
+</div>
+
+<script>
+const TASKS = [
+  { id: 'w', label: '2 Workouts (45 min each)' },
+  { id: 'd', label: 'Follow Diet 100%' },
+  { id: 'a', label: 'No Alcohol / Cheat Meals' },
+  { id: 'g', label: '1 Gallon of Water' },
+  { id: 'r', label: '10 Pages of Reading' },
+];
+
+function load() {
+  try { return JSON.parse(localStorage.getItem('75hard')) || { days: [] }; }
+  catch { return { days: [] }; }
+}
+
+function save(d) { localStorage.setItem('75hard', JSON.stringify(d)); }
+
+function todayKey() { return new Date().toISOString().split('T')[0]; }
+
+function fmtDate(str) {
+  const d = new Date(str + 'T00:00:00');
+  return d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+}
+
+function fmtDateShort(str) {
+  const d = new Date(str + 'T00:00:00');
+  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+}
+
+function dayDone(day) {
+  return day.tasks && day.tasks.w && day.tasks.d && day.tasks.a && day.tasks.g && day.tasks.r;
+}
+
+function rateOf(day) {
+  if (!day.tasks) return 0;
+  const t = day.tasks;
+  return Math.round(([t.w, t.d, t.a, t.g, t.r].filter(Boolean).length / 5) * 100);
+}
+
+function rateColor(r) {
+  if (r === 100) return 'var(--green)';
+  if (r >= 60) return 'var(--amber)';
+  return 'var(--red)';
+}
+
+function getStreak(days) {
+  const sorted = [...days].sort((a, b) => b.date.localeCompare(a.date));
+  let s = 0;
+  const now = new Date(todayKey());
+  for (let i = 0; i < sorted.length; i++) {
+    const d = new Date(sorted[i].date);
+    const diff = Math.round((now - d) / (1000 * 86400));
+    if (diff === i && dayDone(sorted[i])) s++;
+    else break;
+  }
+  return s;
+}
+
+function updateAll() {
+  const data = load();
+  const done = data.days.filter(dayDone).length;
+  const total = data.days.length;
+  const rate = total > 0 ? Math.round((done / total) * 100) : 0;
+  const streak = getStreak(data.days);
+  document.getElementById('s-complete').textContent = done;
+  document.getElementById('s-streak').textContent = streak;
+  document.getElementById('s-rate').textContent = rate + '%';
+  document.getElementById('s-left').textContent = Math.max(0, 75 - done);
+  document.getElementById('prog-num').textContent = done + ' / 75';
+  document.getElementById('prog-fill').style.width = Math.min(100, Math.round(done / 75 * 100)) + '%';
+  renderMiniGrid(data);
+}
+
+function renderMiniGrid(data) {
+  const dayMap = {};
+  data.days.forEach(d => dayMap[d.dayNum] = d);
+  const grid = document.getElementById('mini-grid');
+  grid.innerHTML = '';
+  for (let i = 1; i <= 75; i++) {
+    const d = dayMap[i];
+    const cell = document.createElement('div');
+    const cls = d ? (dayDone(d) ? 'done' : 'miss') : 'empty';
+    cell.className = 'mini-cell ' + cls;
+    cell.title = 'Day ' + i;
+    grid.appendChild(cell);
+  }
+}
+
+function renderToday() {
+  const data = load();
+  const key = todayKey();
+  let day = data.days.find(d => d.date === key);
+  if (!day) {
+    const dayNum = data.days.length + 1;
+    day = { date: key, dayNum: Math.min(dayNum, 75), tasks: { w: false, d: false, a: false, g: false, r: false }, reflection: '', photo: '' };
+    data.days.push(day);
+    save(data);
+  }
+
+  const rate = rateOf(day);
+  const done = dayDone(day);
+  const panel = document.getElementById('panel-today');
+
+  const card = document.createElement('div');
+  card.className = 'day-card ' + (done ? 'complete' : rate > 0 ? 'incomplete' : '');
+
+  card.innerHTML = `
+    <div class="day-header">
+      <div>
+        <div class="day-num">Day ${day.dayNum}</div>
+        <div class="day-date">${fmtDate(day.date)}</div>
+      </div>
+      <span class="status-badge ${done ? 'done' : rate > 0 ? 'miss' : 'pend'}">${done ? 'Complete' : rate > 0 ? 'Incomplete' : 'Pending'}</span>
+    </div>
+    <div class="tasks" id="task-list"></div>
+    <div class="rate-section">
+      <div class="rate-top"><span>Daily success rate</span><span id="rate-pct">${rate}%</span></div>
+      <div class="rate-bar-bg"><div class="rate-bar-fill" id="rate-fill" style="width:${rate}%;background:${rateColor(rate)}"></div></div>
+    </div>
+    <div class="bottom-row">
+      <label class="photo-label ${day.photo ? 'has-photo' : ''}" for="photo-in" id="photo-lbl">
+        <span class="photo-icon">&#128247;</span>
+        <span id="photo-text">${day.photo ? day.photo : 'Add progress photo'}</span>
+        <input type="file" id="photo-in" accept="image/*" style="display:none" onchange="savePhoto(this)">
+      </label>
+      <textarea class="reflection" placeholder="Daily win & reflections..." id="reflection-ta">${day.reflection || ''}</textarea>
+    </div>
+  `;
+
+  panel.innerHTML = '';
+  panel.appendChild(card);
+
+  const list = document.getElementById('task-list');
+  TASKS.forEach(t => {
+    const checked = day.tasks[t.id];
+    const row = document.createElement('div');
+    row.className = 'task-row' + (checked ? ' checked' : '');
+    row.innerHTML = `
+      <div class="checkbox ${checked ? 'checked' : ''}" id="cb-${t.id}">
+        <svg class="check-icon" width="12" height="12" viewBox="0 0 12 12" fill="none">
+          <polyline points="2,6 5,9 10,3" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <span class="task-label ${checked ? 'checked' : ''}">${t.label}</span>
+    `;
+    row.onclick = () => toggleTask(t.id);
+    list.appendChild(row);
+  });
+
+  document.getElementById('reflection-ta').onchange = function () {
+    const d2 = load();
+    const dy = d2.days.find(x => x.date === key);
+    if (dy) { dy.reflection = this.value; save(d2); }
+  };
+}
+
+function toggleTask(tid) {
+  const data = load();
+  const key = todayKey();
+  const day = data.days.find(d => d.date === key);
+  if (!day) return;
+  day.tasks[tid] = !day.tasks[tid];
+  save(data);
+  renderToday();
+  updateAll();
+}
+
+function savePhoto(input) {
+  if (!input.files[0]) return;
+  const data = load();
+  const key = todayKey();
+  const day = data.days.find(d => d.date === key);
+  if (!day) return;
+  day.photo = input.files[0].name;
+  save(data);
+  document.getElementById('photo-text').textContent = input.files[0].name;
+  document.getElementById('photo-lbl').classList.add('has-photo');
+}
+
+function renderHistory() {
+  const data = load();
+  const panel = document.getElementById('panel-history');
+  const sorted = [...data.days].sort((a, b) => b.date.localeCompare(a.date));
+  if (sorted.length === 0) { panel.innerHTML = '<div class="empty-state">No days logged yet.<br>Start with the Today tab.</div>'; return; }
+  panel.innerHTML = sorted.map(day => {
+    const done = dayDone(day);
+    const rate = rateOf(day);
+    const chips = TASKS.map(t => `<span class="task-chip ${day.tasks[t.id] ? 'done' : 'miss'}">${t.label}</span>`).join('');
+    const ref = day.reflection ? `<div class="hist-reflection">"${day.reflection}"</div>` : '';
+    return `<div class="hist-card ${done ? 'complete' : rate > 0 ? 'miss' : ''}">
+      <div><div class="hist-day">${day.dayNum}</div><div class="hist-date">${fmtDateShort(day.date)}</div></div>
+      <div>
+        <div class="task-chips">${chips}</div>
+        ${ref}
+      </div>
+      <span class="status-badge ${done ? 'done' : rate > 0 ? 'miss' : 'pend'}">${rate}%</span>
+    </div>`;
+  }).join('');
+}
+
+function renderGrid() {
+  const data = load();
+  const panel = document.getElementById('panel-grid');
+  const dayMap = {};
+  data.days.forEach(d => dayMap[d.dayNum] = d);
+
+  let html = `<div class="grid-legend">
+    <span><span class="legend-dot" style="background:var(--green)"></span>Complete</span>
+    <span><span class="legend-dot" style="background:var(--red-bg);border:0.5px solid var(--red-border)"></span>Incomplete</span>
+    <span><span class="legend-dot" style="background:var(--surface2)"></span>Upcoming</span>
+  </div><div class="full-grid">`;
+
+  for (let i = 1; i <= 75; i++) {
+    const d = dayMap[i];
+    const rate = d ? rateOf(d) : null;
+    const cls = d ? (dayDone(d) ? 'done' : 'miss') : 'empty';
+    html += `<div class="full-cell ${cls}" title="Day ${i}${d ? ' — ' + rate + '%' : ''}">
+      <span class="cell-num">${i}</span>
+      <span class="cell-rate">${d ? rate + '%' : '--'}</span>
+    </div>`;
+  }
+
+  html += '</div>';
+  panel.innerHTML = html;
+}
+
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab').forEach(b => b.classList.remove('on'));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('on'));
+  btn.classList.add('on');
+  document.getElementById('panel-' + name).classList.add('on');
+  if (name === 'history') renderHistory();
+  if (name === 'grid') renderGrid();
+}
+
+function resetAll() {
+  if (confirm('Reset all 75 Hard data? This cannot be undone.')) {
+    localStorage.removeItem('75hard');
+    location.reload();
+  }
+}
+
+document.getElementById('today-str').textContent = fmtDate(todayKey());
+renderToday();
+updateAll();
+</script>
+</body>
+</html>
